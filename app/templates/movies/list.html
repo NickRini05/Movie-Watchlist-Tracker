@@ -1,0 +1,50 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Movies{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-heading mb-0">
+                    <span class="section-heading-upper">Your Collection</span>
+                    <span class="section-heading-lower">Movies</span>
+                </h2>
+                <a class="btn btn-primary" href="{{ url_for('movie_create') }}">Add movie</a>
+            </div>
+
+            {% if movies %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Title</th>
+                                <th scope="col">Director</th>
+                                <th scope="col">Release year</th>
+                                <th scope="col">Genre</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movie in movies %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}">
+                                            {{ movie.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ movie.director_name }}</td>
+                                    <td>{{ movie.release_year if movie.release_year else "Not specified" }}</td>
+                                    <td>{{ movie.genre if movie.genre else "Not specified" }}</td>
+                                    <td>{{ movie.watch_status }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No movies yet. Add a movie to start building your watchlist.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

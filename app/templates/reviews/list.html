@@ -1,0 +1,48 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Reviews{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-heading mb-0">
+                    <span class="section-heading-upper">Your Collection</span>
+                    <span class="section-heading-lower">Reviews</span>
+                </h2>
+                <a class="btn btn-primary" href="{{ url_for('review_create') }}">Add review</a>
+            </div>
+
+            {% if reviews %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Movie</th>
+                                <th scope="col">Release year</th>
+                                <th scope="col">Rating</th>
+                                <th scope="col">Review</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for review in reviews %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('review_detail', review_id=review.review_id) }}">
+                                            {{ review.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ review.release_year if review.release_year else "Not specified" }}</td>
+                                    <td>{{ review.rating }} / 5</td>
+                                    <td>{{ review.written_review if review.written_review else "No written review" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No reviews yet. Create a review for a movie you have watched.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

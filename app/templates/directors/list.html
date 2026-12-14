@@ -1,0 +1,46 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Directors{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-heading mb-0">
+                    <span class="section-heading-upper">Your Collection</span>
+                    <span class="section-heading-lower">Directors</span>
+                </h2>
+                <a class="btn btn-primary" href="{{ url_for('director_create') }}">Add director</a>
+            </div>
+
+            {% if directors %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Name</th>
+                                <th scope="col">Birth year</th>
+                                <th scope="col">Movies</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for director in directors %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('director_detail', director_id=director.director_id) }}">
+                                            {{ director.name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ director.birth_year if director.birth_year else "Not provided" }}</td>
+                                    <td>{{ director.movie_count }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p>No directors yet. Add a director to start building your collection.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

@@ -1,0 +1,47 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ director.name }} - Director{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            {% if error_message %}
+                <div class="alert alert-danger" role="alert">{{ error_message }}</div>
+            {% endif %}
+
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Director</span>
+                <span class="section-heading-lower">{{ director.name }}</span>
+            </h2>
+            <p>
+                <strong>Birth year:</strong>
+                {{ director.birth_year if director.birth_year else "Not provided" }}
+            </p>
+
+            <div class="mb-4">
+                <a class="btn btn-primary" href="{{ url_for('director_edit', director_id=director.director_id) }}">Edit director</a>
+                <a class="btn btn-secondary" href="{{ url_for('director_list') }}">Back to directors</a>
+            </div>
+
+            <h3>Linked movies</h3>
+            {% if movies %}
+                <ul>
+                    {% for movie in movies %}
+                        <li>
+                            {{ movie.title }}
+                            {% if movie.release_year %}({{ movie.release_year }}){% endif %}
+                            - {{ movie.watch_status }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p>Remove or reassign these movies before deleting this director.</p>
+            {% else %}
+                <p>No movies are linked to this director.</p>
+            {% endif %}
+
+            <form method="post" action="{{ url_for('director_delete', director_id=director.director_id) }}">
+                <button class="btn btn-danger" type="submit">Delete director</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}

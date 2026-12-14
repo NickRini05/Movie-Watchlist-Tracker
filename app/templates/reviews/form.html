@@ -1,0 +1,91 @@
+{% extends "layouts/base.html" %}
+
+{% if review %}
+    {% set page_title = "Edit review" %}
+{% else %}
+    {% set page_title = "Add review" %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Your Collection</span>
+                <span class="section-heading-lower">{{ page_title }}</span>
+            </h2>
+
+            {% if errors %}
+                <div class="alert alert-danger" role="alert">
+                    <ul class="mb-0">
+                        {% for error in errors.values() %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if review %}
+                {% set form_action = url_for('review_edit', review_id=review.review_id) %}
+            {% else %}
+                {% set form_action = url_for('review_create') %}
+            {% endif %}
+
+            {% if movies %}
+                <form method="post" action="{{ form_action }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="movie_id">Movie</label>
+                        <select class="form-select" id="movie_id" name="movie_id" required>
+                            <option value="">Choose a movie</option>
+                            {% for movie in movies %}
+                                {% set unavailable = movie.watch_status != "Watched" or movie.has_review %}
+                                <option
+                                    value="{{ movie.movie_id }}"
+                                    {% if form_data.movie_id|string == movie.movie_id|string %}selected{% endif %}
+                                    {% if unavailable %}disabled{% endif %}
+                                >
+                                    {{ movie.title }}{% if movie.release_year %} ({{ movie.release_year }}){% endif %}
+                                    - {{ movie.watch_status }}{% if movie.has_review %} - already reviewed{% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <div class="form-text">Reviews are available only for Watched movies without another review.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="rating">Rating</label>
+                        <select class="form-select" id="rating" name="rating" required>
+                            <option value="">Choose a rating</option>
+                            {% for rating in range(1, 6) %}
+                                <option value="{{ rating }}" {% if form_data.rating|string == rating|string %}selected{% endif %}>
+                                    {{ rating }} / 5
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="written_review">Written review (optional)</label>
+                        <textarea
+                            class="form-control"
+                            id="written_review"
+                            name="written_review"
+                            maxlength="2000"
+                            rows="6"
+                        >{{ form_data.written_review }}</textarea>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">Save review</button>
+                    {% if review %}
+                        <a class="btn btn-secondary" href="{{ url_for('review_detail', review_id=review.review_id) }}">Cancel</a>
+                    {% else %}
+                        <a class="btn btn-secondary" href="{{ url_for('review_list') }}">Cancel</a>
+                    {% endif %}
+                </form>
+            {% else %}
+                <p>No movies are available. Add a movie and mark it Watched before creating a review.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

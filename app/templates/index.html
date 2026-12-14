@@ -1,0 +1,78 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Movie Watchlist{% endblock title %}
+
+{% block stylesheets %}{% endblock stylesheets %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Movie Watchlist</span>
+                <span class="section-heading-lower">Your Movies</span>
+            </h2>
+
+            <form class="row g-3 align-items-end mb-4" method="get" action="{{ url_for('index') }}">
+                <div class="col-md-6">
+                    <label class="form-label" for="q">Search by title</label>
+                    <input
+                        class="form-control"
+                        id="q"
+                        name="q"
+                        type="search"
+                        value="{{ search_term }}"
+                        placeholder="Enter part of a movie title"
+                    />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="status">Watch status</label>
+                    <select class="form-select" id="status" name="status">
+                        <option value="">All statuses</option>
+                        {% for status in watch_statuses %}
+                            <option value="{{ status }}" {% if selected_status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                    <a class="btn btn-secondary" href="{{ url_for('index') }}">Clear filters</a>
+                </div>
+            </form>
+
+            {% if movies %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Title</th>
+                                <th scope="col">Director</th>
+                                <th scope="col">Release year</th>
+                                <th scope="col">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for movie in movies %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}">
+                                            {{ movie.title }}
+                                        </a>
+                                    </td>
+                                    <td>{{ movie.director_name }}</td>
+                                    <td>{{ movie.release_year if movie.release_year else "Not specified" }}</td>
+                                    <td>{{ movie.watch_status }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% elif search_term or selected_status %}
+                <p>No movies match your search and status filters.</p>
+            {% else %}
+                <p>No movies are in the watchlist yet.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

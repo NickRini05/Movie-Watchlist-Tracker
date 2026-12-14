@@ -1,0 +1,39 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Review - {{ review.title }}{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Review</span>
+                <span class="section-heading-lower">{{ review.title }}</span>
+            </h2>
+
+            <p>
+                <strong>Movie:</strong>
+                <a href="{{ url_for('movie_detail', movie_id=review.movie_id) }}">
+                    {{ review.title }}
+                </a>
+                {% if review.release_year %}({{ review.release_year }}){% endif %}
+            </p>
+            <p><strong>Rating:</strong> {{ review.rating }} / 5</p>
+            <div>
+                <strong>Written review:</strong>
+                {% if review.written_review %}
+                    <p>{{ review.written_review }}</p>
+                {% else %}
+                    <p>No written review.</p>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <a class="btn btn-primary" href="{{ url_for('review_edit', review_id=review.review_id) }}">Edit review</a>
+                <a class="btn btn-secondary" href="{{ url_for('review_list') }}">Back to reviews</a>
+            </div>
+            <form method="post" action="{{ url_for('review_delete', review_id=review.review_id) }}">
+                <button class="btn btn-danger" type="submit">Delete review</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}

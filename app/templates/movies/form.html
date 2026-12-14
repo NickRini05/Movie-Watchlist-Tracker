@@ -1,0 +1,119 @@
+{% extends "layouts/base.html" %}
+
+{% if movie %}
+    {% set page_title = "Edit movie" %}
+{% else %}
+    {% set page_title = "Add movie" %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Your Collection</span>
+                <span class="section-heading-lower">{{ page_title }}</span>
+            </h2>
+
+            {% if errors %}
+                <div class="alert alert-danger" role="alert">
+                    <ul class="mb-0">
+                        {% for error in errors.values() %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if directors %}
+                {% if movie %}
+                    {% set form_action = url_for('movie_edit', movie_id=movie.movie_id) %}
+                {% else %}
+                    {% set form_action = url_for('movie_create') %}
+                {% endif %}
+
+                <form method="post" action="{{ form_action }}">
+                    <div class="mb-3">
+                        <label class="form-label" for="title">Title</label>
+                        <input
+                            class="form-control"
+                            id="title"
+                            name="title"
+                            type="text"
+                            maxlength="200"
+                            required
+                            value="{{ form_data.title }}"
+                        />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="director_id">Director</label>
+                        <select class="form-select" id="director_id" name="director_id" required>
+                            <option value="">Choose a director</option>
+                            {% for director in directors %}
+                                <option
+                                    value="{{ director.director_id }}"
+                                    {% if form_data.director_id|string == director.director_id|string %}selected{% endif %}
+                                >
+                                    {{ director.name }} ({{ director.birth_year if director.birth_year else "birth year unknown" }}, ID {{ director.director_id }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="release_year">Release year (optional)</label>
+                        <input
+                            class="form-control"
+                            id="release_year"
+                            name="release_year"
+                            type="number"
+                            min="1888"
+                            max="65535"
+                            step="1"
+                            value="{{ form_data.release_year }}"
+                        />
+                        <div class="form-text">Enter a whole number from 1888 to 65535. Future years are allowed.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="genre">Genre (optional)</label>
+                        <input
+                            class="form-control"
+                            id="genre"
+                            name="genre"
+                            type="text"
+                            maxlength="50"
+                            value="{{ form_data.genre }}"
+                        />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="watch_status">Watch status</label>
+                        <select class="form-select" id="watch_status" name="watch_status" required>
+                            <option value="">Choose a status</option>
+                            {% for status in watch_statuses %}
+                                <option
+                                    value="{{ status }}"
+                                    {% if form_data.watch_status == status %}selected{% endif %}
+                                >
+                                    {{ status }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button class="btn btn-primary" type="submit">Save movie</button>
+                    {% if movie %}
+                        <a class="btn btn-secondary" href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}">Cancel</a>
+                    {% else %}
+                        <a class="btn btn-secondary" href="{{ url_for('movie_list') }}">Cancel</a>
+                    {% endif %}
+                </form>
+            {% else %}
+                <p>You need a director before you can add a movie. <a href="{{ url_for('director_create') }}">Add a director</a>.</p>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

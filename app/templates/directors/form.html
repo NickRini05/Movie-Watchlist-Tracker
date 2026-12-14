@@ -1,0 +1,76 @@
+{% extends "layouts/base.html" %}
+
+{% if director %}
+    {% set page_title = "Edit director" %}
+{% else %}
+    {% set page_title = "Add director" %}
+{% endif %}
+
+{% block title %}{{ page_title }}{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Your Collection</span>
+                <span class="section-heading-lower">{{ page_title }}</span>
+            </h2>
+
+            {% if errors %}
+                <div class="alert alert-danger" role="alert">
+                    <ul class="mb-0">
+                        {% for error in errors.values() %}
+                            <li>{{ error }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+
+            {% if director %}
+                {% set form_action = url_for('director_edit', director_id=director.director_id) %}
+            {% else %}
+                {% set form_action = url_for('director_create') %}
+            {% endif %}
+
+            <form method="post" action="{{ form_action }}">
+                <div class="mb-3">
+                    <label class="form-label" for="name">Name</label>
+                    <input
+                        class="form-control"
+                        id="name"
+                        name="name"
+                        type="text"
+                        maxlength="100"
+                        required
+                        value="{{ form_data.name }}"
+                        aria-describedby="name-help"
+                    />
+                    <div class="form-text" id="name-help">Required; maximum 100 characters. Duplicate names are allowed.</div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="birth_year">Birth year (optional)</label>
+                    <input
+                        class="form-control"
+                        id="birth_year"
+                        name="birth_year"
+                        type="number"
+                        min="1850"
+                        max="{{ current_year }}"
+                        step="1"
+                        value="{{ form_data.birth_year }}"
+                        aria-describedby="birth-year-help"
+                    />
+                    <div class="form-text" id="birth-year-help">Enter a whole number from 1850 through {{ current_year }}.</div>
+                </div>
+
+                <button class="btn btn-primary" type="submit">Save director</button>
+                {% if director %}
+                    <a class="btn btn-secondary" href="{{ url_for('director_detail', director_id=director.director_id) }}">Cancel</a>
+                {% else %}
+                    <a class="btn btn-secondary" href="{{ url_for('director_list') }}">Cancel</a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+{% endblock content %}

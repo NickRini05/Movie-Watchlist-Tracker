@@ -1,0 +1,51 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}{{ movie.title }} - Movie{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="intro-text bg-faded p-5 rounded">
+            {% if error_message %}
+                <div class="alert alert-danger" role="alert">{{ error_message }}</div>
+            {% endif %}
+
+            <h2 class="section-heading mb-4">
+                <span class="section-heading-upper">Movie</span>
+                <span class="section-heading-lower">{{ movie.title }}</span>
+            </h2>
+
+            <dl>
+                <dt>Director</dt>
+                <dd>
+                    <a href="{{ url_for('director_detail', director_id=movie.director_id) }}">
+                        {{ movie.director_name }}
+                    </a>
+                </dd>
+                <dt>Release year</dt>
+                <dd>{{ movie.release_year if movie.release_year else "Not specified" }}</dd>
+                <dt>Genre</dt>
+                <dd>{{ movie.genre if movie.genre else "Not specified" }}</dd>
+                <dt>Watch status</dt>
+                <dd>{{ movie.watch_status }}</dd>
+            </dl>
+
+            {% if has_review %}
+                <p>A review is linked to this movie. <a href="{{ url_for('review_list') }}">View reviews</a> to manage it before deleting this movie or changing the status.</p>
+            {% else %}
+                <p>No review is linked to this movie.</p>
+                {% if movie.watch_status == "Watched" %}
+                    <p><a class="btn btn-primary" href="{{ url_for('review_create') }}">Add a review</a></p>
+                {% endif %}
+            {% endif %}
+
+            <div class="mb-4">
+                <a class="btn btn-primary" href="{{ url_for('movie_edit', movie_id=movie.movie_id) }}">Edit movie</a>
+                <a class="btn btn-secondary" href="{{ url_for('movie_list') }}">Back to movies</a>
+            </div>
+
+            <form method="post" action="{{ url_for('movie_delete', movie_id=movie.movie_id) }}">
+                <button class="btn btn-danger" type="submit">Delete movie</button>
+            </form>
+        </div>
+    </div>
+{% endblock content %}
